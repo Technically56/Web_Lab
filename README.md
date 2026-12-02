@@ -59,6 +59,19 @@ Web_Lab/
 │   ├── config.py           # Application and database configuration
 │   ├── populate_db.py      # Seeds sample data; also supports `show` and `wipe`
 │   └── web_lab.py          # Application entry point and flask shell setup
+├── Ders4/                  # Lesson 4: Password Hashing and User Registration
+│   ├── app/
+│   │   ├── templates/      # Pages carried over from Uygulama3, plus register.html
+│   │   ├── __init__.py     # Flask app, database and migration setup
+│   │   ├── forms.py        # Flask-WTF form classes, including RegistrationForm
+│   │   ├── models.py       # User (with password hashing), Post and Bookmark models
+│   │   └── routes.py       # Page and form handling routes, including /register
+│   ├── migrations/         # Flask-Migrate migration scripts
+│   ├── .flaskenv           # Sets FLASK_APP for the flask command
+│   ├── config.py           # Application and database configuration
+│   ├── LECTURE_NOTES.md    # Short explanation of the lesson and what was added
+│   ├── populate_db.py      # Seeds sample data; also supports `show` and `wipe`
+│   └── web_lab.py          # Application entry point and flask shell setup
 ├── .gitignore              # Files left out of version control
 ├── requirements.txt        # Pinned Python dependencies
 └── LICENSE                 # MIT License
@@ -95,6 +108,11 @@ Web_Lab/
   - A `Bookmark` model linking a `User` to a `Post` they bookmarked, with its own timestamp
   - `populate_db.py` seeds users, posts and bookmarks, and also takes a `show` argument to print them as tables or a `wipe` argument to delete all rows after confirmation
 
+- **`Ders4`**: Builds on `Uygulama3` with password hashing and user registration:
+  - `User.set_password()` and `User.check_password()`, using Werkzeug's `generate_password_hash` and `check_password_hash`
+  - A `RegistrationForm` with username, email, password and repeat password fields; it rejects a username or email that is already taken and a repeated password that doesn't match
+  - A `/register` page that creates the user with a hashed password and redirects to the login page
+
 ---
 
 ## 🚀 Getting Started
@@ -125,9 +143,9 @@ Web_Lab/
 
 ### Configuration
 
-`Ders2`, `Uygulama2`, `Ders3` and `Uygulama3` read `SECRET_KEY` from the environment and fall back to a development value if it isn't set. Set your own value anywhere other than local development.
+`Ders2`, `Uygulama2`, `Ders3`, `Uygulama3` and `Ders4` read `SECRET_KEY` from the environment and fall back to a development value if it isn't set. Set your own value anywhere other than local development.
 
-`Ders3` and `Uygulama3` also read `DATABASE_URL` from the environment and otherwise fall back to a SQLite file, `app.db`, in their own directory.
+`Ders3`, `Uygulama3` and `Ders4` also read `DATABASE_URL` from the environment and otherwise fall back to a SQLite file, `app.db`, in their own directory.
 
 ---
 
@@ -200,6 +218,25 @@ Use `populate_db.py` to inspect or reset the sample data:
 ```bash
 python populate_db.py show   # print users, posts and bookmarks as tables
 python populate_db.py wipe   # delete all rows from the database (asks for confirmation)
+```
+
+### Run Ders 4
+
+```bash
+cd Ders4
+flask db upgrade
+python populate_db.py
+flask run
+```
+`flask db upgrade` creates the database and its tables, and `populate_db.py` adds the sample users, posts and bookmarks. You only need these two commands the first time.
+
+Visit `http://127.0.0.1:5000/register` in your browser to create a new user. To try password hashing directly, use `flask shell`:
+
+```python
+u = User(username="susan", email="susan@example.com")
+u.set_password("mypassword")
+u.check_password("mypassword")   # True
+u.check_password("wrong")        # False
 ```
 
 ---
