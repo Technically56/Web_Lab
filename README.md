@@ -59,17 +59,29 @@ Web_Lab/
 │   ├── config.py           # Application and database configuration
 │   ├── populate_db.py      # Seeds sample data; also supports `show` and `wipe`
 │   └── web_lab.py          # Application entry point and flask shell setup
-├── Ders4/                  # Lesson 4: Password Hashing and User Registration
+├── Ders4/                  # Lesson 4: User Logins
 │   ├── app/
 │   │   ├── templates/      # Pages carried over from Uygulama3, plus register.html
-│   │   ├── __init__.py     # Flask app, database and migration setup
+│   │   ├── __init__.py     # Flask app, database, migration and Flask-Login setup
 │   │   ├── forms.py        # Flask-WTF form classes, including RegistrationForm
-│   │   ├── models.py       # User (with password hashing), Post and Bookmark models
-│   │   └── routes.py       # Page and form handling routes, including /register
+│   │   ├── models.py       # User (password hashing, UserMixin), Post and Bookmark models
+│   │   └── routes.py       # Login, logout, register and protected page routes
 │   ├── migrations/         # Flask-Migrate migration scripts
 │   ├── .flaskenv           # Sets FLASK_APP for the flask command
 │   ├── config.py           # Application and database configuration
 │   ├── LECTURE_NOTES.md    # Short explanation of the lesson and what was added
+│   ├── populate_db.py      # Seeds sample data; also supports `show` and `wipe`
+│   └── web_lab.py          # Application entry point and flask shell setup
+├── Uygulama4/              # Practice 4: Change Password
+│   ├── app/
+│   │   ├── templates/      # Pages carried over from Ders4, plus change_password.html
+│   │   ├── __init__.py     # Flask app, database, migration and Flask-Login setup
+│   │   ├── forms.py        # Ders4 forms plus ChangePasswordForm
+│   │   ├── models.py       # User (password hashing, UserMixin), Post and Bookmark models
+│   │   └── routes.py       # Ders4 routes plus /change_password
+│   ├── migrations/         # Flask-Migrate migration scripts
+│   ├── .flaskenv           # Sets FLASK_APP for the flask command
+│   ├── config.py           # Application and database configuration
 │   ├── populate_db.py      # Seeds sample data; also supports `show` and `wipe`
 │   └── web_lab.py          # Application entry point and flask shell setup
 ├── .gitignore              # Files left out of version control
@@ -108,10 +120,17 @@ Web_Lab/
   - A `Bookmark` model linking a `User` to a `Post` they bookmarked, with its own timestamp
   - `populate_db.py` seeds users, posts and bookmarks, and also takes a `show` argument to print them as tables or a `wipe` argument to delete all rows after confirmation
 
-- **`Ders4`**: Builds on `Uygulama3` with password hashing and user registration:
+- **`Ders4`**: Builds on `Uygulama3` with user logins:
   - `User.set_password()` and `User.check_password()`, using Werkzeug's `generate_password_hash` and `check_password_hash`
-  - A `RegistrationForm` with username, email, password and repeat password fields; it rejects a username or email that is already taken and a repeated password that doesn't match
-  - A `/register` page that creates the user with a hashed password and redirects to the login page
+  - Flask-Login: `User` inherits `UserMixin`, a user loader reads the logged-in user from the session, and `/login` checks the username and password against the database
+  - A `/logout` route, and a menu that shows Login or Logout depending on `current_user`
+  - `@login_required` on the home page, with a safe redirect back to the `next` page after login
+  - A `RegistrationForm` with username, email (format checked with `Email()`), password and repeat password fields; it rejects a username or email that is already taken and a repeated password that doesn't match
+  - A `/register` page, linked from the login page, that creates the user with a hashed password and redirects to the login page
+
+- **`Uygulama4`**: Builds on `Ders4` with a change password page:
+  - A `ChangePasswordForm` with current password, new password and repeat new password fields; it rejects a repeated password that doesn't match and a new password equal to the current one
+  - A `/change_password` page, available only to logged-in users and linked from the menu, that checks the current password before saving the new one as a hash
 
 ---
 
@@ -143,9 +162,9 @@ Web_Lab/
 
 ### Configuration
 
-`Ders2`, `Uygulama2`, `Ders3`, `Uygulama3` and `Ders4` read `SECRET_KEY` from the environment and fall back to a development value if it isn't set. Set your own value anywhere other than local development.
+`Ders2`, `Uygulama2`, `Ders3`, `Uygulama3`, `Ders4` and `Uygulama4` read `SECRET_KEY` from the environment and fall back to a development value if it isn't set. Set your own value anywhere other than local development.
 
-`Ders3`, `Uygulama3` and `Ders4` also read `DATABASE_URL` from the environment and otherwise fall back to a SQLite file, `app.db`, in their own directory.
+`Ders3`, `Uygulama3`, `Ders4` and `Uygulama4` also read `DATABASE_URL` from the environment and otherwise fall back to a SQLite file, `app.db`, in their own directory.
 
 ---
 
@@ -230,14 +249,26 @@ flask run
 ```
 `flask db upgrade` creates the database and its tables, and `populate_db.py` adds the sample users, posts and bookmarks. You only need these two commands the first time.
 
-Visit `http://127.0.0.1:5000/register` in your browser to create a new user. To try password hashing directly, use `flask shell`:
+Visit `http://127.0.0.1:5000/` in your browser. The home page needs a login, so you are sent to the login page first. The sample users' passwords aren't published, so create an account at `http://127.0.0.1:5000/register` (or from the "Kayıt için tıkla!" link) and log in with it. You can also add a user in `flask shell`:
 
 ```python
-u = User(username="susan", email="susan@example.com")
-u.set_password("mypassword")
-u.check_password("mypassword")   # True
-u.check_password("wrong")        # False
+u = User(username="can", email="can@mail.com")
+u.set_password("kedi")
+u.check_password("kedi")    # True
+u.check_password("wrong")   # False
+db.session.add(u)
+db.session.commit()
 ```
+
+### Run Uygulama 4
+
+```bash
+cd Uygulama4
+flask db upgrade
+python populate_db.py
+flask run
+```
+Set up the database the same way as Ders 4, register a user and log in. Then use the Change Password link in the menu, or visit `http://127.0.0.1:5000/change_password`.
 
 ---
 
