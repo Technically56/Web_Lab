@@ -84,6 +84,19 @@ Web_Lab/
 │   ├── config.py           # Application and database configuration
 │   ├── populate_db.py      # Seeds sample data; also supports `show` and `wipe`
 │   └── web_lab.py          # Application entry point and flask shell setup
+├── Ders5/                  # Lesson 5: Profile Page and Avatars
+│   ├── app/
+│   │   ├── templates/      # Pages carried over from Uygulama4, plus user.html, _post.html and edit_profile.html
+│   │   ├── __init__.py     # Flask app, database, migration and Flask-Login setup
+│   │   ├── forms.py        # Uygulama4 forms plus EditProfileForm
+│   │   ├── models.py       # User (avatar(), about_me, last_seen), Post and Bookmark models
+│   │   └── routes.py       # Uygulama4 routes plus before_request, /user/<username> and /edit_profile
+│   ├── migrations/         # Flask-Migrate migration scripts, including the new user fields
+│   ├── .flaskenv           # Sets FLASK_APP for the flask command
+│   ├── CHANGES.md          # What changed in Ders5, written in ASD-STE100 Simplified Technical English
+│   ├── config.py           # Application and database configuration
+│   ├── populate_db.py      # Seeds sample data; also supports `show` and `wipe`
+│   └── web_lab.py          # Application entry point and flask shell setup
 ├── .gitignore              # Files left out of version control
 ├── requirements.txt        # Pinned Python dependencies
 └── LICENSE                 # MIT License
@@ -132,6 +145,15 @@ Web_Lab/
   - A `ChangePasswordForm` with current password, new password and repeat new password fields; it rejects a repeated password that doesn't match and a new password equal to the current one
   - A `/change_password` page, available only to logged-in users and linked from the menu, that checks the current password before saving the new one as a hash
 
+- **`Ders5`**: Builds on `Uygulama4` with user profiles and avatars:
+  - A `/user/<username>` profile page (login required) that uses `db.first_or_404()` and lists that user's posts, with a Profile link in the menu
+  - `User.avatar(size)`, which builds a Gravatar URL from the MD5 hash of the lowercased email, with `d=identicon` for users without a Gravatar
+  - A `_post.html` sub-template, shared by the home and profile pages with `{% include %}`, that shows each post with its author's avatar and a link to their profile
+  - New `about_me` and `last_seen` columns on `User`, added by a Flask-Migrate migration
+  - An `@app.before_request` handler that records `last_seen` in UTC on every request from a logged-in user
+  - An `EditProfileForm` (username, and an `about_me` text area limited to 140 characters) and a `/edit_profile` page, linked from your own profile, that pre-fills the form and saves the changes
+  - See [`Ders5/CHANGES.md`](Ders5/CHANGES.md) for the full list of changes and the places where Ders5 differs from the slides
+
 ---
 
 ## 🚀 Getting Started
@@ -162,9 +184,9 @@ Web_Lab/
 
 ### Configuration
 
-`Ders2`, `Uygulama2`, `Ders3`, `Uygulama3`, `Ders4` and `Uygulama4` read `SECRET_KEY` from the environment and fall back to a development value if it isn't set. Set your own value anywhere other than local development.
+`Ders2`, `Uygulama2`, `Ders3`, `Uygulama3`, `Ders4`, `Uygulama4` and `Ders5` read `SECRET_KEY` from the environment and fall back to a development value if it isn't set. Set your own value anywhere other than local development.
 
-`Ders3`, `Uygulama3`, `Ders4` and `Uygulama4` also read `DATABASE_URL` from the environment and otherwise fall back to a SQLite file, `app.db`, in their own directory.
+`Ders3`, `Uygulama3`, `Ders4`, `Uygulama4` and `Ders5` also read `DATABASE_URL` from the environment and otherwise fall back to a SQLite file, `app.db`, in their own directory.
 
 ---
 
@@ -269,6 +291,18 @@ python populate_db.py
 flask run
 ```
 Set up the database the same way as Ders 4, register a user and log in. Then use the Change Password link in the menu, or visit `http://127.0.0.1:5000/change_password`.
+
+### Run Ders 5
+
+```bash
+cd Ders5
+flask db upgrade
+python populate_db.py
+flask run
+```
+Set up the database the same way as Ders 4, register a user and log in. `flask db upgrade` also applies the migration that adds the `about_me` and `last_seen` columns.
+
+Use the Profile link in the menu to open your profile at `http://127.0.0.1:5000/user/<username>`, then "Profili Düzenle" to change your username or add an "About me" text. Click any author's name on the home page to open their profile. Avatars come from Gravatar, so the images need an internet connection.
 
 ---
 
